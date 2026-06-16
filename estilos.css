@@ -1,0 +1,186 @@
+/* ======================================================
+   ESTILOS: estilos.css
+   Diseño Limpio, Moderno y Optimizado para el CRUD
+====================================================== */
+
+:root {
+    --primario: #4f46e5;
+    --primario-hover: #4338ca;
+    --peligro: #dc2626;
+    --fondo: #f8fafc;
+    --borde: #e2e8f0;
+    --texto: #1e293b;
+    --texto-secundario: #475569;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background-color: var(--fondo);
+    color: var(--texto);
+    padding: 2rem;
+    line-height: 1.5;
+}
+
+h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+h2 {
+    font-size: 1.2rem;
+    color: var(--texto-secundario);
+    margin-bottom: 1rem;
+}
+
+/* ── Contenedor de Mensajes (Éxito/Error) ── */
+#mensaje {
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    display: none; /* JS lo activa al hacer una acción */
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+/* ── Formulario Estilizado ── */
+.formulario {
+    background: #ffffff;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 1.5rem;
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.formulario h2 {
+    margin-bottom: 1.25rem;
+    font-size: 1.25rem;
+    color: var(--texto);
+}
+
+.formulario input,
+.formulario select {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: var(--texto);
+    background-color: #ffffff;
+    transition: border-color 0.2s;
+}
+
+.formulario input:focus,
+.formulario select:focus {
+    outline: none;
+    border-color: var(--primario);
+}
+
+.fila-botones {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* ── Botones ── */
+button {
+    padding: 0.65rem 1.25rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.btn-guardar {
+    background-color: var(--primario);
+    color: #ffffff;
+    flex: 1;
+}
+
+.btn-guardar:hover {
+    background-color: var(--primario-hover);
+}
+
+.btn-cancelar {
+    background-color: #f1f5f9;
+    color: var(--texto-secundario);
+}
+
+.btn-cancelar:hover {
+    background-color: #e2e8f0;
+}
+
+/* ── Tabla de Datos ── */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--borde);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+th, td {
+    padding: 0.85rem 1.25rem;
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+th {
+    background-color: #f8fafc;
+    color: var(--texto-secundario);
+    font-weight: 700;
+    border-bottom: 2px solid var(--borde);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+td {
+    border-bottom: 1px solid var(--borde);
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover td {
+    background-color: #f8fafc;
+}
+
+/* ── Botones de la Tabla (Acciones) ── */
+.btn-editar {
+    background-color: #fef9c3;
+    color: #854d0e;
+    padding: 0.45rem 0.85rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-right: 0.25rem;
+}
+
+.btn-editar:hover {
+    background-color: #fef08a;
+}
+
+.btn-eliminar {
+    background-color: #fee2e2;
+    color: var(--peligro);
+    padding: 0.45rem 0.85rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+
+.btn-eliminar:hover {
+    background-color: #fecaca;
+}

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tienda — Demo CRUD</title>
+    <link rel="stylesheet" href="estilos.css" />
+</head>
+<body>
+
+    <h1>Gestión de Productos</h1>
+    <div id="mensaje"></div>
+
+    <div class="formulario">
+        <h2 id="titulo-form">Nuevo producto</h2>
+        <input type="hidden" id="producto-id" />
+
+        <input type="text"   id="nombre"    placeholder="Nombre del producto" />
+        <input type="number" id="precio"    placeholder="Precio" min="0" />
+        
+        <select id="categoria_id">
+            <option value="">Seleccione una categoría...</option>
+        </select>
+
+        <div class="fila-botones">
+            <button class="btn-guardar"  onclick="guardarProducto()">💾 Guardar</button>
+            <button class="btn-cancelar" onclick="cancelarEdicion()">✖ Cancelar</button>
+        </div>
+    </div>
+
+    <h2>Productos registrados</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Categoría</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-body"></tbody>
+    </table>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            await cargarCategorias();
+            await cargarProductos();
+        });
+
+        // CARGAR CATEGORÍAS EN EL SELECT
+        async function cargarCategorias() {
+            try {
+                const respuesta = await fetch("/api/categorias");
+                const categorias = await respuesta.json();
+                
+                const select = document.getElementById("categoria_id");
+                select.innerHTML = '<option value="">Seleccione una categoría...</option>';
+                
+                categorias.forEach(cat => {
+                    const opcion = document.createElement("option");
+                    opcion.value = cat.id; 
+                    opcion.textContent = cat.nombre; 
+                    select.appendChild(opcion);
+                });
+            } catch (error) {
+                console.error("Error cargando categorías:", error);
+            }
+        }
+
+        // MOSTRAR PRODUCTOS
+        async function cargarProductos() {
+            try {
+                const respuesta = await fetch("/api/productos");
+                const productos = await respuesta.json();
+
+                const tbody = document.getElementById("tabla-body");
+                tbody.innerHTML = "";
+
+                productos.forEach(p => {
+                    const fila = document.createElement("tr");
+                    fila.innerHTML = `
+                        <td>${p.id}</td>
+                        <td>${p.nombre}</td>
+                        <td>$${Number(p.precio).toLocaleString()}</td>
+                        <td>${p.categoria}</td>
+                        <td>
+                            <button class="btn-editar" onclick="prepararEdicion(${p.id}, '${p.nombre}', ${p.precio}, ${p.categoria_id})">✏️ Editar</button>
+                            <button class="btn-eliminar" onclick="eliminarProducto(${p.id})">🗑️ Eliminar</button>
+                        </td>
+                    `;
+                    tbody.appendChild(fila);
+                });
+            } catch (error) {
+                console.error("Error cargando productos:", error);
+            }
+        }
+
+        // CREAR O ACTUALIZAR
+        async function guardarProducto() {
+            const id           = document.getElementById("producto-id").value;
+            const nombre       = document.getElementById("nombre").value.trim();
+            const precio       = parseFloat(document.getElementById("precio").value);
+            const categoria_id = parseInt(document.getElementById("categoria_id").value);
+
+            if (!nombre || isNaN(precio) || isNaN(categoria_id)) {
+                mostrarMensaje("Completa todos los campos correctamente", "error");
+                return;
+            }
+
+            const cuerpo = { nombre, precio, categoria_id };
+
+            try {
+                if (id) {
+                    await fetch(`/api/productos/${id}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(cuerpo)
+                    });
+                    mostrarMensaje("Producto actualizado con éxito");
+                } else {
+                    await fetch("/api/productos", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(cuerpo)
+                    });
+                    mostrarMensaje("Producto creado con éxito");
+                }
+                cancelarEdicion();
+                await cargarProductos();
+            } catch (error) {
+                mostrarMensaje("Error al procesar la operación", "error");
+            }
+        }
+
+        // ELIMINAR
+        async function eliminarProducto(id) {
+            if (!confirm("¿Seguro que quieres eliminar este producto?")) return;
+            try {
+                await fetch(`/api/productos/${id}`, { method: "DELETE" });
+                mostrarMensaje("Producto eliminado");
+                await cargarProductos();
+            } catch (error) {
+                console.error("Error al eliminar:", error);
+            }
+        }
+
+        function prepararEdicion(id, nombre, precio, categoria_id) {
+            document.getElementById("producto-id").value = id;
+            document.getElementById("nombre").value      = nombre;
+            document.getElementById("precio").value      = precio;
+            document.getElementById("categoria_id").value = categoria_id; 
+            document.getElementById("titulo-form").textContent = "Editar producto";
+        }
+
+        function cancelarEdicion() {
+            document.getElementById("producto-id").value = "";
+            document.getElementById("nombre").value      = "";
+            document.getElementById("precio").value      = "";
+            document.getElementById("categoria_id").value = "";
+            document.getElementById("titulo-form").textContent = "Nuevo producto";
+        }
+
+        function mostrarMensaje(texto, tipo = "ok") {
+            const div = document.getElementById("mensaje");
+            div.textContent = texto;
+            div.style.display    = "block";
+            div.style.background = tipo === "error" ? "#fee2e2" : "#dcfce7";
+            div.style.color      = tipo === "error" ? "#991b1b" : "#166534";
+            setTimeout(() => { div.style.display = "none"; }, 3000);
+        }
+    </script>
+</body>
+</html>
